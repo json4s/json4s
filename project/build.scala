@@ -60,15 +60,8 @@ object build {
 
   def json4sSettings = mavenCentralFrouFrou ++ Def.settings(
     mimaPreviousArtifacts := {
-      // https://github.com/scala-garden/mima/issues/914
-      val suffix = platform.value match {
-        case Platform.jvm =>
-          ""
-        case other =>
-          s"_${other}"
-      }
       Set(
-        organization.value % s"${moduleName.value}${suffix}_${scalaBinaryVersion.value}" % "4.1.1",
+        organization.value %% moduleName.value % "4.1.1",
       )
     },
     scalacOptions ++= Seq(
