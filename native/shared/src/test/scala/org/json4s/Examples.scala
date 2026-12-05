@@ -165,7 +165,7 @@ abstract class Examples[T](mod: String) extends AnyWordSpec with JsonMethods[T] 
     "XPath operator should behave the same after adding and removing a second field with the same name" in {
       val json = parse(lotto)
       val addition = parse("""{"lotto-two": {"lotto-id": 6}}""")
-      val json2 = json merge addition removeField { _ == JField("lotto-id", 6) }
+      val json2 = json.merge(addition).removeField { _ == JField("lotto-id", 6) }
 
       assert((json2 \\ "lotto-id") == (json \\ "lotto-id"))
     }

@@ -203,14 +203,17 @@ object SwaggerSerializers {
         },
         { case x: Parameter =>
           implicit val fmts: Formats = formats
-          ("name" -> x.name) ~
-          ("description" -> x.description) ~
-          ("notes" -> x.notes) ~
-          ("defaultValue" -> x.defaultValue) ~
-          ("allowableValues" -> Extraction.decompose(x.allowableValues)) ~
-          ("required" -> x.required) ~
-          ("paramType" -> x.paramType.toString) ~
-          ("allowMultiple" -> x.allowMultiple) merge serializeDataType("dataType", x.dataType)
+
+          (
+            ("name" -> x.name) ~
+            ("description" -> x.description) ~
+            ("notes" -> x.notes) ~
+            ("defaultValue" -> x.defaultValue) ~
+            ("allowableValues" -> Extraction.decompose(x.allowableValues)) ~
+            ("required" -> x.required) ~
+            ("paramType" -> x.paramType.toString) ~
+            ("allowMultiple" -> x.allowMultiple)
+          ).merge(serializeDataType("dataType", x.dataType))
         }
       )
     )
@@ -234,7 +237,7 @@ object SwaggerSerializers {
             ("defaultValue" -> x.defaultValue) ~
             ("enum" -> x.`enum`) ~
             ("required" -> x.required)
-          c merge serializeDataType("type", x.`type`)
+          c.merge(serializeDataType("type", x.`type`))
         }
       )
     )

@@ -114,7 +114,7 @@ abstract class XmlExamples[T](mod: String) extends AnyWordSpec with JsonMethods[
       val a1 = attrToObject("stats", "count", s => JInt(s.s.toInt)) _
       val a2 = attrToObject("messages", "href", identity) _
       val json = a1(a2(toJson(messageXml1)))
-      assert((json diff parse(expected1)) == Diff(JNothing, JNothing, JNothing))
+      assert(json.diff(parse(expected1)) == Diff(JNothing, JNothing, JNothing))
     }
 
     "Example with one attribute, one nested element " in {

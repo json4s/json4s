@@ -26,7 +26,7 @@ abstract class MergeExamples[T](mod: String) extends AnyWordSpec with JsonMethod
 
   (mod + " Merge Examples") should {
     "Merge example" in {
-      assert((scala1 merge scala2) == expectedMergeResult)
+      assert(scala1.merge(scala2) == expectedMergeResult)
     }
   }
 
@@ -66,7 +66,7 @@ abstract class MergeExamples[T](mod: String) extends AnyWordSpec with JsonMethod
     }""")
 
   "Lotto example" in {
-    assert((lotto1 merge lotto2) == mergedLottoResult)
+    assert(lotto1.merge(lotto2) == mergedLottoResult)
   }
 
   lazy val lotto1 = parse("""

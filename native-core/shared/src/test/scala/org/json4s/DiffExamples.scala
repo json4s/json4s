@@ -31,7 +31,7 @@ abstract class DiffExamples[T](mod: String) extends AnyWordSpec with JsonMethods
   import NativeMergeExamples.scala2
 
   "Diff example" in {
-    val Diff(changed, added, deleted) = scala1 diff scala2
+    val Diff(changed, added, deleted) = scala1.diff(scala2)
     assert(changed == expectedChanges)
     assert(added == expectedAdditions)
     assert(deleted == expectedDeletions)
@@ -60,7 +60,7 @@ abstract class DiffExamples[T](mod: String) extends AnyWordSpec with JsonMethods
     }""")
 
   "Lotto example" in {
-    val Diff(changed, added, deleted) = mergedLottoResult diff lotto1
+    val Diff(changed, added, deleted) = mergedLottoResult.diff(lotto1)
     assert(changed == JNothing)
     assert(added == JNothing)
     assert(deleted == lotto2)
@@ -73,20 +73,20 @@ abstract class DiffExamples[T](mod: String) extends AnyWordSpec with JsonMethods
     val expectedAdditions = read("/diff-example-expected-additions.json")
     val expectedDeletions = read("/diff-example-expected-deletions.json")
 
-    assert((json1 diff json2) == Diff(expectedChanges, expectedAdditions, expectedDeletions))
+    assert(json1.diff(json2) == Diff(expectedChanges, expectedAdditions, expectedDeletions))
   }
 
   "After adding and removing a field, there should be no difference" in {
     import JsonDSL.*
     val addition = parse("""{"author":"Martin"}""")
-    val scala2 = scala1 merge addition removeField { _ == JField("author", "Martin") }
-    assert((scala1 diff scala2) == Diff(JNothing, JNothing, JNothing))
+    val scala2 = scala1.merge(addition).removeField { _ == JField("author", "Martin") }
+    assert(scala1.diff(scala2) == Diff(JNothing, JNothing, JNothing))
   }
 
   "Changing value type results in a change diff" in {
     val original = JObject("a" -> JInt(1))
     val changed = JObject("a" -> JString("different"))
-    assert((original diff changed) == Diff(changed, JNothing, JNothing))
+    assert(original.diff(changed) == Diff(changed, JNothing, JNothing))
   }
 
   private def read(resource: String) =

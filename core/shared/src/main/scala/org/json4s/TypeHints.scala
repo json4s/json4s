@@ -50,9 +50,9 @@ trait TypeHints {
   def typeHintFieldNameForClass(clazz: Class[?]): Option[String] =
     hintFor(clazz).flatMap(typeHintFieldNameForHint(_, clazz))
   def containsHint(clazz: Class[?]): Boolean =
-    hints exists (_ isAssignableFrom clazz)
+    hints.exists(_.isAssignableFrom(clazz))
   def shouldExtractHints(clazz: Class[?]): Boolean =
-    hints exists (clazz isAssignableFrom _)
+    hints.exists(clazz.isAssignableFrom)
   def deserialize: PartialFunction[(String, JObject), Any] = Map()
   def serialize: PartialFunction[Any, JObject] = Map()
 

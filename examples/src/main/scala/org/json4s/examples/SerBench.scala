@@ -59,7 +59,7 @@ object SerBench extends Benchmark {
   val projJson = Extraction.decompose(project)(using DefaultFormats)
 
   val projectJValue = {
-    projJson merge (JObject(JField("name", JString("test" + counter.incrementAndGet()))))
+    projJson.merge(JObject(JField("name", JString("test" + counter.incrementAndGet()))))
   }
 
   val mapper = new ObjectMapper()
