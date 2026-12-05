@@ -85,14 +85,14 @@ trait ByteCodeReader extends RulesWithState {
   val u2 = bytes(2) ^^ (_.toInt)
   val u4 = bytes(4) ^^ (_.toInt) // should map to Long??
 
-  def bytes(n: Int) = apply(_ next n)
+  def bytes(n: Int) = apply(_.next(n))
 }
 
 object ClassFileParser extends ByteCodeReader {
   def parse(byteCode: ByteCode) = expect(classFile)(byteCode)
   def parseAnnotations(byteCode: ByteCode) = expect(annotations)(byteCode)
 
-  val magicNumber = (u4 filter (_ == 0xcafebabe)) | error("Not a valid class file")
+  val magicNumber = u4.filter(_ == 0xcafebabe) | error("Not a valid class file")
   val version = u2 ~ u2 ^^ { case minor ~ major => (major, minor) }
   val constantPool = (u2 ^^ ConstantPool.apply) >> repeatUntil(constantPoolEntry)(_.isFull)
 
@@ -192,8 +192,8 @@ object ClassFileParser extends ByteCodeReader {
     pool => description + ": " + pool(classRef) + ", " + pool(nameAndTypeRef)
   }
 
-  def add1[T](f: T => ConstantPool => Any)(raw: T)(pool: ConstantPool) = pool add f(raw)
-  def add2[T](f: T => ConstantPool => Any)(raw: T)(pool: ConstantPool) = pool add f(raw) add { pool => "<empty>" }
+  def add1[T](f: T => ConstantPool => Any)(raw: T)(pool: ConstantPool) = pool.add(f(raw))
+  def add2[T](f: T => ConstantPool => Any)(raw: T)(pool: ConstantPool) = pool.add(f(raw)).add { pool => "<empty>" }
 }
 
 case class ClassFile(header: ClassFileHeader, fields: Seq[Field], methods: Seq[Method], attributes: Seq[Attribute]) {

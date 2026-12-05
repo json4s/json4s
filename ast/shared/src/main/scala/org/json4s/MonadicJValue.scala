@@ -123,7 +123,7 @@ class MonadicJValue(private val jv: JValue) extends AnyVal {
    * </pre>
    */
   def \\[A <: JValue](clazz: Class[A]): List[ValuesType[A]] =
-    (jv filter typePredicate(clazz) _).asInstanceOf[List[A]] map { _.values.asInstanceOf[ValuesType[A]] }
+    jv.filter(typePredicate(clazz)).asInstanceOf[List[A]] map { _.values.asInstanceOf[ValuesType[A]] }
 
   private def typePredicate[A <: JValue](clazz: Class[A])(json: JValue) = json match {
     case x if x.getClass == clazz => true

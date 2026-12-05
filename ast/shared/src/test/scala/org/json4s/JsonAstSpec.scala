@@ -28,7 +28,7 @@ class JsonAstSpec extends AnyWordSpec with JValueGen with Checkers {
 
   "JSON AST Specification" should {
     "Functor identity" in check { (json: JValue) =>
-      json == (json map identity)
+      json == json.map(identity)
     }
 
     "Monoid identity" in check { (json: JValue) =>
@@ -40,31 +40,31 @@ class JsonAstSpec extends AnyWordSpec with JValueGen with Checkers {
     }
 
     "Merge identity" in check { (json: JValue) =>
-      ((json merge JNothing) == json) && ((JNothing merge json) == json)
+      (json.merge(JNothing) == json) && (JNothing.merge(json) == json)
     }
 
     "Merge idempotency" in check { (x: JValue) =>
-      (x merge x) == x
+      x.merge(x) == x
     }
 
     "Diff identity" in check { (json: JValue) =>
-      ((json diff JNothing) == Diff(JNothing, JNothing, json)) &&
-      ((JNothing diff json) == Diff(JNothing, json, JNothing))
+      (json.diff(JNothing) == Diff(JNothing, JNothing, json)) &&
+      (JNothing.diff(json) == Diff(JNothing, json, JNothing))
     }
 
     "Diff with self is empty" in check { (x: JValue) =>
-      (x diff x) == Diff(JNothing, JNothing, JNothing)
+      x.diff(x) == Diff(JNothing, JNothing, JNothing)
     }
 
     "Diff is subset of originals" in check { (x: JObject, y: JObject) =>
       {
-        val Diff(c, a, d @ _) = x diff y
-        y == (y merge (c merge a))
+        val Diff(c, a, d @ _) = x.diff(y)
+        y == y.merge(c.merge(a))
       }
     }
 
     "Diff result is same when fields are reordered" in check { (x: JObject) =>
-      (x diff reorderFields(x)) == Diff(JNothing, JNothing, JNothing)
+      x.diff(reorderFields(x)) == Diff(JNothing, JNothing, JNothing)
     }
 
     "Remove all" in check { (x: JValue) =>
@@ -78,7 +78,7 @@ class JsonAstSpec extends AnyWordSpec with JValueGen with Checkers {
     "Remove removes only matching elements" in {
       forAllNoShrink(genJValue, genJValueClass) { (json: JValue, x: Class[? <: JValue]) =>
         {
-          val removed = json remove typePredicate(x)
+          val removed = json.remove(typePredicate(x))
           val elemsLeft = removed filter { _ =>
             true
           }

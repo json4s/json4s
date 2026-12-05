@@ -53,11 +53,11 @@ sealed abstract class Document extends Product with Serializable {
 
     def spaces(n: Int): Unit = {
       var rem = n
-      while (rem >= 16) { writer write "                "; rem -= 16 }
-      if (rem >= 8) { writer write "        "; rem -= 8 }
-      if (rem >= 4) { writer write "    "; rem -= 4 }
-      if (rem >= 2) { writer write "  "; rem -= 2 }
-      if (rem == 1) { writer write " " }
+      while (rem >= 16) { writer.write("                "); rem -= 16 }
+      if (rem >= 8) { writer.write("        "); rem -= 8 }
+      if (rem >= 4) { writer.write("    "); rem -= 4 }
+      if (rem >= 2) { writer.write("  "); rem -= 2 }
+      if (rem == 1) { writer.write(" ") }
     }
 
     @tailrec
@@ -68,16 +68,16 @@ sealed abstract class Document extends Product with Serializable {
       case FmtState(i, b, DocCons(h, t)) :: z =>
         fmt(k, FmtState(i, b, h) :: FmtState(i, b, t) :: z)
       case FmtState(i @ _, _, DocText(t)) :: z =>
-        writer write t
+        writer.write(t)
         fmt(k + t.length(), z)
       case FmtState(i, b, DocNest(ii, d)) :: z =>
         fmt(k, FmtState(i + ii, b, d) :: z)
       case FmtState(i, true, DocBreak) :: z =>
-        writer write "\n"
+        writer.write("\n")
         spaces(i)
         fmt(i, z)
       case FmtState(i @ _, false, DocBreak) :: z =>
-        writer write " "
+        writer.write(" ")
         fmt(k + 1, z)
       case FmtState(i, b @ _, DocGroup(d)) :: z =>
         val fitsFlat = fits(width - k, FmtState(i, false, d) :: z)

@@ -197,9 +197,9 @@ object Extraction {
     lazy val richCustom = Formats.customRichSerializer(a)(using formats)
     val custom = Formats.customSerializer(a)(using formats)
     if (custom.isDefinedAt(a)) {
-      current addJValue custom(a)
+      current.addJValue(custom(a))
     } else if (richCustom.isDefinedAt(a)) {
-      current addJValue richCustom(a)
+      current.addJValue(richCustom(a))
     } else if (!serializer.isDefinedAt(a)) {
       val k = if (any != null) any.getClass else null
 

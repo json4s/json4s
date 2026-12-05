@@ -126,7 +126,7 @@ object ScalaSigParsers extends RulesWithState with MemoisableRules {
   val size = symTab ^^ (_.size)
 
   def entry(index: Int) = memo(("entry", index)) {
-    cond(_ hasEntry index) -~ read(_ getEntry index) >-> { entry => Success(entry, entry.entryType) }
+    cond(_.hasEntry(index)) -~ read(_.getEntry(index)) >-> { entry => Success(entry, entry.entryType) }
   }
 
   def parseEntry[A](parser: ScalaSigEntryParsers.EntryParser[A])(index: Int): Parser[A] =
@@ -134,10 +134,10 @@ object ScalaSigParsers extends RulesWithState with MemoisableRules {
 
   def allEntries[A](f: ScalaSigEntryParsers.EntryParser[A]) = size >> { n => anyOf((0 until n) map parseEntry(f)) }
 
-  lazy val entries = allEntries(ScalaSigEntryParsers.entry) as "entries"
-  lazy val symbols = allEntries(ScalaSigEntryParsers.symbol) as "symbols"
-  lazy val methods = allEntries(ScalaSigEntryParsers.methodSymbol) as "methods"
-  lazy val attributes = allEntries(ScalaSigEntryParsers.attributeInfo) as "attributes"
+  lazy val entries = allEntries(ScalaSigEntryParsers.entry).as("entries")
+  lazy val symbols = allEntries(ScalaSigEntryParsers.symbol).as("symbols")
+  lazy val methods = allEntries(ScalaSigEntryParsers.methodSymbol).as("methods")
+  lazy val attributes = allEntries(ScalaSigEntryParsers.attributeInfo).as("attributes")
 
   lazy val topLevelClasses = allEntries(ScalaSigEntryParsers.topLevelClass)
   lazy val topLevelObjects = allEntries(ScalaSigEntryParsers.topLevelObject)
@@ -152,14 +152,14 @@ object ScalaSigEntryParsers extends RulesWithState with MemoisableRules {
   type EntryParser[A] = Rule[A, String]
 
   implicit def byteCodeEntryParser[A](rule: ScalaSigAttributeParsers.Parser[A]): EntryParser[A] = apply { entry =>
-    rule(entry.byteCode) mapOut (entry setByteCode _)
+    rule(entry.byteCode).mapOut(entry.setByteCode)
   }
 
   def toEntry[A](index: Int) = apply { sigEntry => ScalaSigParsers.entry(index)(sigEntry.scalaSig) }
 
   def parseEntry[A](parser: EntryParser[A])(index: Int) = toEntry(index) -~ parser
 
-  implicit def entryType(code: Int): org.json4s.scalap.Rule[S, S, Int, Nothing] = key filter (_ == code)
+  implicit def entryType(code: Int): org.json4s.scalap.Rule[S, S, Int, Nothing] = key.filter(_ == code)
 
   val index = read(_.index)
   val key = read(_.entryType)
@@ -171,7 +171,7 @@ object ScalaSigEntryParsers extends RulesWithState with MemoisableRules {
   val termName = 1 -~ utf8
   val typeName = 2 -~ utf8
 
-  val name = termName | typeName as "name"
+  val name = (termName | typeName).as("name")
 
   def refTo[A](rule: EntryParser[A]): EntryParser[A] = ref >>& parseEntry(rule)
 
@@ -187,13 +187,13 @@ object ScalaSigEntryParsers extends RulesWithState with MemoisableRules {
   def symbolEntry(key: Int) = symHeader(key) -~ symbolInfo
 
   val noSymbol = 3 -^ NoSymbol
-  val typeSymbol = symbolEntry(4) ^^ TypeSymbol.apply as "typeSymbol"
-  val aliasSymbol = symbolEntry(5) ^^ AliasSymbol.apply as "alias"
-  val classSymbol = symbolEntry(6) ~ (ref.?) ^~^ ClassSymbol.apply as "class"
-  val objectSymbol = symbolEntry(7) ^^ ObjectSymbol.apply as "object"
-  val methodSymbol = symHeader(8) -~ /*(ref?) -~*/ symbolInfo ~ (ref.?) ^~^ MethodSymbol.apply as "method"
-  val extRef = 9 -~ nameRef ~ (symbolRef.?) ~ get ^~~^ ExternalSymbol.apply as "extRef"
-  val extModClassRef = 10 -~ nameRef ~ (symbolRef.?) ~ get ^~~^ ExternalSymbol.apply as "extModClassRef"
+  val typeSymbol = (symbolEntry(4) ^^ TypeSymbol.apply).as("typeSymbol")
+  val aliasSymbol = (symbolEntry(5) ^^ AliasSymbol.apply).as("alias")
+  val classSymbol = (symbolEntry(6) ~ (ref.?) ^~^ ClassSymbol.apply).as("class")
+  val objectSymbol = (symbolEntry(7) ^^ ObjectSymbol.apply).as("object")
+  val methodSymbol = (symHeader(8) -~ /*(ref?) -~*/ symbolInfo ~ (ref.?) ^~^ MethodSymbol.apply).as("method")
+  val extRef = (9 -~ nameRef ~ (symbolRef.?) ~ get ^~~^ ExternalSymbol.apply).as("extRef")
+  val extModClassRef = (10 -~ nameRef ~ (symbolRef.?) ~ get ^~~^ ExternalSymbol.apply).as("extModClassRef")
 
   lazy val symbol: EntryParser[Symbol] = oneOf(
     noSymbol,
@@ -204,7 +204,7 @@ object ScalaSigEntryParsers extends RulesWithState with MemoisableRules {
     methodSymbol,
     extRef,
     extModClassRef
-  ) as "symbol"
+  ).as("symbol")
 
   val classSymRef = refTo(classSymbol)
   val attribTreeRef = ref
@@ -230,7 +230,7 @@ object ScalaSigEntryParsers extends RulesWithState with MemoisableRules {
     42 -~ typeRef ~ (attribTreeRef.*) ^~^ AnnotatedType.apply,
     51 -~ typeRef ~ symbolRef ~ (attribTreeRef.*) ^~~^ AnnotatedWithSelfType.apply,
     48 -~ typeRef ~ (symbolRef.*) ^~^ ExistentialType.apply
-  ) as "type"
+  ).as("type")
 
   lazy val literal: EntryParser[Any] = oneOf(
     24 -^ (()),
@@ -253,8 +253,8 @@ object ScalaSigEntryParsers extends RulesWithState with MemoisableRules {
   lazy val children = 41 -~ (nat.*) ^^ Children.apply // sym_Ref {sym_Ref}
   lazy val annotInfo = 43 -~ (nat.*) ^^ AnnotInfo.apply // attarg_Ref {constant_Ref attarg_Ref}
 
-  lazy val topLevelClass = classSymbol filter isTopLevelClass
-  lazy val topLevelObject = objectSymbol filter isTopLevel
+  lazy val topLevelClass = classSymbol.filter(isTopLevelClass)
+  lazy val topLevelObject = objectSymbol.filter(isTopLevel)
 
   def isTopLevel(symbol: Symbol) = symbol.parent match {
     case Some(_: ExternalSymbol) => true

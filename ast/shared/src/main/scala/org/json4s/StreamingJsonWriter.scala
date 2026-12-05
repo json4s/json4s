@@ -61,7 +61,7 @@ private final class ObjectStreamingJsonWriter[T <: JWriter](
   protected[this] val spaces: Int,
   protected[this] val alwaysEscapeUnicode: Boolean
 ) extends StreamingJsonWriter[T] {
-  nodes write '{'
+  nodes.write('{')
   writePretty()
   private[this] var isFirst = true
   def result: T = nodes
@@ -69,7 +69,7 @@ private final class ObjectStreamingJsonWriter[T <: JWriter](
   def addNode(node: String): JsonWriter[T] = {
     if (isFirst) isFirst = false
     else nodes.write(",")
-    nodes write node
+    nodes.write(node)
     this
   }
 
@@ -156,7 +156,7 @@ private final class ArrayStreamingJsonWriter[T <: JWriter](
 
   override def endArray(): JsonWriter[T] = {
     writePretty(outdent = 2)
-    nodes write ']'
+    nodes.write(']')
     parent
   }
 
@@ -202,7 +202,7 @@ private final class RootStreamingJsonWriter[T <: JWriter](
   protected[this] val level: Int = 0
 
   def addNode(node: String): JsonWriter[T] = {
-    nodes write node
+    nodes.write(node)
     this
   }
 
@@ -301,7 +301,7 @@ private sealed abstract class StreamingJsonWriter[T <: JWriter] extends JsonWrit
 
   protected def writePretty(outdent: Int = 0): Unit = {
     if (pretty) {
-      nodes write '\n'
+      nodes.write('\n')
       nodes.write(" " * (level * spaces - outdent))
     }
   }
