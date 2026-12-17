@@ -8,6 +8,7 @@ workflows:
         - 'actions/setup-java@v6.3.0'
         - 'actions/setup-node@v7.2.0'
         - 'coursier/cache-action@v9.0.1'
+        - 'github/gh-actions-lock@verify/v0.5.1'
     '.github/workflows/scala-steward.yml':
         - 'actions/create-github-app-token@v3.4.0'
         - 'scala-steward-org/scala-steward-action@v2.97.0'
@@ -37,6 +38,11 @@ dependencies:
         commit: 'sha1-ee0650f98295f27a505e4bfd284c9bfaa913a465'
         owner_id: 24917177
         repo_id: 287573200
+    'github/gh-actions-lock@verify/v0.5.1':
+        ref: 'verify/v0.5.1'
+        commit: 'sha1-5fa07d19c267d19e29f4341f10fdf7f516375038'
+        owner_id: 9919
+        repo_id: 1217640442
     'scala-steward-org/scala-steward-action@v2.97.0':
         ref: 'v2.97.0'
         commit: 'sha1-3e5cae868160200afda12b57c150e56cede989ab'
