@@ -275,6 +275,8 @@ object JsonParser {
 
     private[this] val blocks = new LinkedList[BlockMode]()
     private[this] var fieldNameMode = true
+    private[this] var valueEnded = false
+    private[this] var commaPending = false
 
     def fail(msg: String) = throw new ParseException(s"$msg\nNear: ${buf.near}", null)
 
@@ -314,34 +316,53 @@ object JsonParser {
         }
       }
 
+      def startValue(ends: Boolean): Unit = {
+        if (valueEnded && !blocks.isEmpty) fail("Missing comma between values")
+        valueEnded = ends
+        commaPending = false
+      }
+
+      def closeBlock(): Unit = {
+        if (commaPending) fail("Comma in an invalid position")
+        blocks.poll
+        valueEnded = true
+      }
+
       while (true) {
         (buf.next(): @annotation.switch) match {
           case '{' =>
+            startValue(ends = false)
             blocks.addFirst(OBJECT)
             fieldNameMode = true
             return OpenObj
           case '}' =>
-            blocks.poll
+            closeBlock()
             return CloseObj
           case '"' =>
-            if (fieldNameMode && blocks.peek == OBJECT) return FieldStart(parseString)
-            else {
+            if (fieldNameMode && blocks.peek == OBJECT) {
+              startValue(ends = false)
+              return FieldStart(parseString)
+            } else {
+              startValue(ends = true)
               fieldNameMode = true
               return StringVal(parseString)
             }
           case 't' =>
+            startValue(ends = true)
             fieldNameMode = true
             if (buf.next() == 'r' && buf.next() == 'u' && buf.next() == 'e') {
               return BoolVal(true)
             }
             fail("expected boolean")
           case 'f' =>
+            startValue(ends = true)
             fieldNameMode = true
             if (buf.next() == 'a' && buf.next() == 'l' && buf.next() == 's' && buf.next() == 'e') {
               return BoolVal(false)
             }
             fail("expected boolean")
           case 'n' =>
+            startValue(ends = true)
             fieldNameMode = true
             if (buf.next() == 'u' && buf.next() == 'l' && buf.next() == 'l') {
               return NullVal
@@ -351,18 +372,26 @@ object JsonParser {
             if (blocks.peek == ARRAY) fail("Colon in an invalid position")
             fieldNameMode = false
           case '[' =>
+            startValue(ends = false)
             blocks.addFirst(ARRAY)
             return OpenArr
           case ']' =>
             fieldNameMode = true
-            blocks.poll
+            closeBlock()
             return CloseArr
-          case ' ' | '\n' | ',' | '\r' | '\t' =>
+          case ',' =>
+            if (!blocks.isEmpty) {
+              if (!valueEnded) fail("Comma in an invalid position")
+              valueEnded = false
+              commaPending = true
+            }
+          case ' ' | '\n' | '\r' | '\t' =>
           case c =>
             if (EOF == c) {
               buf.automaticClose()
               return End
             } else if (Character.isDigit(c) || c == '-' || c == '+') {
+              startValue(ends = true)
               fieldNameMode = true
               return parseValue(c)
             } else {

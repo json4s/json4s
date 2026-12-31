@@ -25,6 +25,38 @@ class ParserBugs extends AnyWordSpec {
       assert(parseOpt("""["foo" : "bar"]""").isEmpty)
     }
 
+    "Does not allow a missing comma between values (497)" in {
+      assert(parseOpt("""{"foo":[{"bar":1},{"bar":2}{"bar":3}]}""").isEmpty)
+      assert(parseOpt("""[1 2]""").isEmpty)
+      assert(parseOpt("""["a" "b"]""").isEmpty)
+      assert(parseOpt("""[[1] [2]]""").isEmpty)
+      assert(parseOpt("""{"a":1 "b":2}""").isEmpty)
+      assert(parseOpt("""{"a":{} "b":2}""").isEmpty)
+    }
+
+    "Does not allow extra commas (492)" in {
+      assert(parseOpt("""[1,,2]""").isEmpty)
+      assert(parseOpt("""[,1]""").isEmpty)
+      assert(parseOpt("""[1,]""").isEmpty)
+      assert(parseOpt("""[,]""").isEmpty)
+      assert(parseOpt("""{"a":1,,"b":2}""").isEmpty)
+      assert(parseOpt("""{,"a":1}""").isEmpty)
+      assert(parseOpt("""{"a":1,}""").isEmpty)
+      assert(parseOpt("""{"a",:1}""").isEmpty)
+      assert(parseOpt("""{"a":,1}""").isEmpty)
+    }
+
+    "Parses commas between values" in {
+      assert(parse("""[1, 2 ,3]""") == JArray(List(JInt(1), JInt(2), JInt(3))))
+      assert(parse("""[ [] , {} ]""") == JArray(List(JArray(Nil), JObject())))
+      assert(
+        parse("""{"a":[1,{"b":null}],"c":true}""") == JObject(
+          "a" -> JArray(List(JInt(1), JObject("b" -> JNull))),
+          "c" -> JBool(true)
+        )
+      )
+    }
+
     "Solo quote mark should fail cleanly (not StringIndexOutOfBoundsException) (1041)" in {
       try {
         JsonParser.parse("\"", discardParser)
